@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Angry Drones</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Angry Drones">
+<meta name="theme-color" content="#3a1c22">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Lilita;src:url(fonts/lilita-one-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;font-weight:800;src:url(fonts/nunito-latin-800-normal.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#3a1c22;position:fixed;inset:0;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font:800 16px/1.4 Nunito,system-ui,sans-serif;color:#3a1c22}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#stage{position:fixed;left:0;top:0;width:844px;height:390px;transform-origin:0 0;pointer-events:none}
+#stage>*{position:absolute}
+.scr{inset:0;display:none}.scr.on{display:block}
+.scr button,.scr input,.tap{pointer-events:auto}
+button{font:400 20px/1 Lilita,sans-serif;border:0;border-radius:14px;padding:0 18px;min-height:46px;background:#0b6672;color:#fff;box-shadow:0 4px 0 #063f48;touch-action:none}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #063f48}
+button.cream{background:#fff4dc;color:#5b1d17;box-shadow:0 4px 0 #c99a55}
+button.gold{background:#ffd23f;color:#3a1c22;box-shadow:0 4px 0 #b0780c}
+.card button.cream{background:#f1d8a6;box-shadow:0 4px 0 #b98a45}
+button:disabled{opacity:.55}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+h1,h2{font-family:Lilita,sans-serif;font-weight:400;margin:0}
+.abs{position:absolute}
+.pill{position:absolute;padding:6px 14px;border-radius:12px;background:#14222ae0;color:#fff;font-size:15px;line-height:20px;white-space:nowrap}
+.pill.gold{background:#ffd23f;color:#3a1c22}.pill:empty{display:none}
+.card{position:absolute;background:#fff4dc;border-radius:20px;box-shadow:0 6px 0 #00000040;padding:18px 22px}
+input{font:400 22px/1 Lilita,sans-serif;height:46px;border:3px solid #0b6672;border-radius:14px;padding:0 14px;background:#fff;color:#3a1c22;width:100%;-webkit-user-select:text;user-select:text}
+#title h1{position:absolute;left:56px;top:22px;font-size:84px;line-height:.88;color:#fff4dc;text-shadow:0 6px 0 #6d2219}
+#title .menu{position:absolute;left:56px;top:186px;width:300px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#title .menu .wide{grid-column:1/-1}
+#name{position:absolute;right:56px;top:16px;width:210px}
+.small{font-size:14px;line-height:19px}
+.tray{position:absolute;left:52px;right:52px;top:304px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}
+.cell{pointer-events:auto;height:80px;border-radius:12px;background:#f7e2bd;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:7px 2px 4px;touch-action:none}
+.cell img{height:44px;max-width:62px;object-fit:contain;pointer-events:none}.cell span{font-size:13px;line-height:16px;white-space:nowrap}
+.cell.none{opacity:.38}.cell.must{background:#ffd98a}
+.side{position:absolute;top:8px;width:222px;height:46px;border-radius:14px;background:#14222ae0;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 12px}
+.side b{font:inherit;font-size:15px;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.side i{display:flex;gap:1px}.side img{height:36px;width:22px;object-fit:contain}
+#banner{left:276px;top:8px;width:232px;height:46px;border-radius:14px;background:#ffd23f;font:400 21px/46px Lilita,sans-serif;text-align:center;white-space:nowrap;overflow:hidden}
+#pick{position:absolute;left:52px;bottom:6px;display:flex;gap:6px}
+#pick button,#pow button{min-height:46px;height:46px;border-radius:12px;padding:0;background:#fff4dc;color:#3a1c22;box-shadow:none;font:800 13px/15px Nunito,sans-serif}
+#pick button{width:64px}#pick button img{width:60px;height:34px;object-fit:contain;display:block;margin:auto}#pick button.sel,#pow button.sel{outline:4px solid #ffd23f;outline-offset:-1px}
+#pow{position:absolute;right:52px;bottom:6px;display:flex;gap:6px}#pow button{padding:0 12px}#pow button.sel{background:#ffd23f;outline-color:#fff}
+#big{left:50%;top:62px;transform:translateX(-50%);padding:5px 20px 6px;border-radius:14px;background:#14222ad0;font:400 24px/30px Lilita,sans-serif;color:#fff;white-space:nowrap;pointer-events:none;z-index:5}#big:empty{display:none}
+#net{left:50%;top:104px;transform:translateX(-50%);z-index:9}
+#turn{position:fixed;inset:0;background:#3a1c22;color:#fff4dc;display:none;place-content:center;text-align:center;font:400 28px/1.25 Lilita,sans-serif;padding:30px;z-index:20}
+@media (orientation:portrait) and (max-width:700px){#turn{display:grid}}
+#helpbox ul{margin:8px 0 0;padding-left:20px}#helpbox li{margin:3px 0;font-size:14.5px;line-height:19px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:4px 8px;text-align:center;font-weight:800}th{color:#0b6672}td:first-child,th:first-child{text-align:left}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="stage">
+  <div id="title" class="scr">
+    <h1>Angry<br>Drones</h1>
+    <input id="name" class="abs" maxlength="10" placeholder="Your name" aria-label="Your name" autocomplete="off" autocorrect="off" spellcheck="false">
+    <div class="menu">
+      <button class="wide gold" id="bResume" hidden>Resume battle</button>
+      <button class="wide" id="bHost">Start a battle</button>
+      <button class="cream" id="bJoin">Join</button>
+      <button class="cream" id="bSolo">Solo</button>
+      <button class="cream wide" id="bHelp">How to play</button>
+    </div>
+  </div>
+  <div id="lobby" class="scr"><div class="card" id="lobbyBox" style="left:222px;top:50px;width:400px;min-height:250px;text-align:center"></div></div>
+  <div id="help" class="scr"><div class="card" id="helpbox" style="left:92px;top:18px;width:660px">
+    <h2 style="font-size:26px">How to play</h2>
+    <ul>
+      <li>Both players get the same parts. Drag them from the tray to build a tower. Tap a piece to turn it or take it out.</li>
+      <li>All five men, the TNT and the oil jars must go somewhere. TNT explodes and oil burns, so think about what stands next to them.</li>
+      <li>Tap Ready for the shake test. If the tower falls, you get it back to fix.</li>
+      <li>Take turns to launch one drone each. Pull back anywhere on the screen, then let go. Special drones do something when you tap in flight.</li>
+      <li>Put all five men out of action to win the round. If the drones run out, the side with more men standing wins it.</li>
+      <li>Five rounds, five places. You take turns to fire first. Most rounds wins, then most men saved.</li>
+    </ul>
+    <button id="bHelpOk" style="margin-top:12px">Got it</button>
+  </div></div>
+  <div id="intro" class="scr"><div class="card" id="introBox" style="left:62px;top:10px;width:672px"></div></div>
+  <div id="build" class="scr">
+    <div class="pill" id="bWhere" style="left:52px;top:14px"></div>
+    <div class="pill gold" id="bNeed" style="left:52px;top:58px;white-space:normal;max-width:206px"></div>
+    <button class="cream abs" id="bQuick" style="left:300px;top:8px;font-size:17px">Quick build</button>
+    <button class="cream abs" id="bClear" style="left:436px;top:8px;font-size:17px">Clear</button>
+    <button class="abs" id="bReady" style="right:104px;top:8px;width:124px">Ready</button>
+    <div id="edit" class="abs" style="right:52px;top:66px;display:none;gap:8px;flex-direction:column;width:124px"><button class="gold" id="bTurn" style="font-size:17px">Turn</button><button class="cream" id="bOut" style="font-size:17px">Take out</button></div>
+    <div class="tray" id="tray"></div>
+  </div>
+  <div id="battle" class="scr">
+    <div class="side" id="s0" style="left:44px"></div><div class="side" id="s1" style="right:104px"></div>
+    <div id="banner" class="abs"></div>
+    <div class="pill" id="wind" style="left:44px;top:62px"></div>
+    <div class="pill" id="read" style="left:270px;bottom:64px"></div>
+    <div id="pick"></div><div id="pow"></div>
+    <div class="pill" id="stats" style="left:52px;bottom:12px"></div>
+  </div>
+  <div id="result" class="scr"><div class="card" id="resultBox" style="left:172px;top:18px;width:500px;text-align:center"></div></div>
+  <div id="big" class="abs" aria-live="polite"></div>
+  <div id="net" class="pill gold"></div>
+  <button id="bSound" class="cream tap abs" style="right:52px;bottom:8px;font-size:15px;display:none">Sound on</button>
+  <button id="bMenu" class="cream tap abs" style="right:48px;top:8px;width:46px;padding:0;display:none" aria-label="Menu">≡</button>
+</div>
+<div id="turn">Turn your phone sideways to play Angry Drones</div>
+<script src="planck.min.js"></script>
+<script src="sim.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
